@@ -47,7 +47,7 @@ static struct {
 	{ "c", "Continue the execution of the program", cmd_c },
 	{ "q", "Exit TEMU", cmd_q }
 
-
+	/* TODO: Add more commands */
 
 };
 

@@ -28,6 +28,10 @@ module Loongarch32_Lite_FullSyS(
     wire [ 4:0] debug_wb_rf_wnum;  // 供调试使用的PC值，上板测试时务必删除该信号 
     wire [31:0] debug_wb_rf_wdata;  // 供调试使用的PC值，上板测试时务必删除该信号 
     
+    /* ---------TODO---------
+     * 添加 data_ram 相关信号
+     * 实例化 Loongarch32_Lite 中连接 data_ram 相关信号
+     * ---------------------- */
      
     logic [31:0] iaddr;
     logic [31:0] inst;
@@ -50,5 +54,8 @@ module Loongarch32_Lite_FullSyS(
       .spo(inst)  // output wire [31 : 0] spo
     );
     
+    /* ---------TODO---------
+     * 实例化 data_ram
+     * ---------------------- */
      
 endmodule
