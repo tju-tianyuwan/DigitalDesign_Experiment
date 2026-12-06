@@ -92,7 +92,7 @@ make_group(_group1_3R,
         inv, inv, inv, inv)  /* 0x7c  */
 	
 
-/* TODO: Add more instructions!!! */
+
 
 op_fun opcode_table [64] = {
 /* 0x00 */	_2byte_esc, inv, inv, inv,
