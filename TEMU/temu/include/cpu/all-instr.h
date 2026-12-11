@@ -2,3 +2,4 @@
 #include "i20-type.h"
 #include "i12-type.h"
 #include "special.h"
+#include "instr_a.h"

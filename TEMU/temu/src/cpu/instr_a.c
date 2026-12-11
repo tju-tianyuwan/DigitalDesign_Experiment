@@ -1,0 +1,48 @@
+/* 实验三 A 组指令实现（第 1 步：addi.w）
+ * 文件位置：TEMU/temu/src/cpu/instr_a.c
+ * 负责指令：addi.w（后续追加 add.w、pcaddu12i）
+ *
+ * 说明：
+ * 1) Makefile 用 wildcard 收集 temu/src/cpu 下的 .c，新增本文件不需要改 Makefile。
+ * 2) 写寄存器统一走 reg_write()（由 D 提供，负责忽略 r0 并记录 Golden Trace）。
+ *    若 D 的接口还没合进来，就不要定义 HAVE_REG_WRITE，本文件会用下面的兜底实现。
+ * 3) lu12i.w 框架 i20-type.c 已实现，不要在本文件重复定义，否则链接报 multiple definition。
+ */
+#include "helper.h"
+#include "reg.h"
+
+extern uint32_t instr;
+extern char assembly[80];
+
+#ifndef HAVE_REG_WRITE
+static inline void reg_write(uint32_t index, uint32_t value) {
+	if (index != 0) {
+		reg_w(index) = value;
+	}
+}
+#endif
+
+/* 2RI12 型译码：opcode[31:22] si12[21:10] rj[9:5] rd[4:0]，si12 有符号 */
+static void decode_si12(uint32_t instr) {
+	uint32_t si12 = (instr >> 10) & 0x00000FFF;
+
+	op_src1->type = OP_TYPE_REG;
+	op_src1->reg  = (instr >> 5) & 0x0000001F;
+	op_src1->val  = reg_w(op_src1->reg);
+
+	op_src2->type = OP_TYPE_IMM;
+	op_src2->imm  = si12;
+	op_src2->simm = ((int32_t)(si12 << 20)) >> 20;	/* 12 位符号扩展 */
+	op_src2->val  = (uint32_t)op_src2->simm;
+
+	op_dest->type = OP_TYPE_REG;
+	op_dest->reg  = instr & 0x0000001F;
+}
+
+/* addi.w rd, rj, si12        rd = rj + sext(si12) */
+make_helper(addi_w) {
+	decode_si12(instr);
+	reg_write(op_dest->reg, op_src1->val + op_src2->val);
+	sprintf(assembly, "addi.w\t%s,\t%s,\t%d",
+			REG_NAME(op_dest->reg), REG_NAME(op_src1->reg), op_src2->simm);
+}

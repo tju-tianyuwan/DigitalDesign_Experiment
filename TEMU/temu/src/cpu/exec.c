@@ -116,7 +116,7 @@ op_fun opcode_table [64] = {
 op_fun _2byte_opcode_table [16] = {
 /* 0x00 */	_group1_3R, inv, inv, inv, 
 /* 0x04 */	inv, inv, inv, inv, 
-/* 0x08 */	inv, inv, inv, inv, 
+/* 0x08 */	inv, inv, addi_w, inv, 
 /* 0x0c */	inv, inv, ori, inv
 };
 
