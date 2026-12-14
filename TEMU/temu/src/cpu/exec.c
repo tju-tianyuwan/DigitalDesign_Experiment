@@ -66,7 +66,7 @@ make_group(_group1_3R,
 	inv, inv, inv, inv,  /* 0x14  */
 	inv, inv, inv, inv,  /* 0x18  */
 	inv, inv, inv, inv,  /* 0x1c  */
-	inv, inv, inv, inv,  /* 0x20  */
+	add_w, inv, inv, inv,  /* 0x20  */
         inv, inv, inv, inv,  /* 0x24  */
         inv, inv, or, inv,   /* 0x28  */
         inv, inv, inv, inv,  /* 0x2c  */

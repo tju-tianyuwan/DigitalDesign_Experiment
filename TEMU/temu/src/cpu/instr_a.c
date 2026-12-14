@@ -1,6 +1,6 @@
-/* 实验三 A 组指令实现（第 1 步：addi.w）
+/* 实验三 A 组指令实现（addi.w、add.w）
  * 文件位置：TEMU/temu/src/cpu/instr_a.c
- * 负责指令：addi.w（后续追加 add.w、pcaddu12i）
+ * 负责指令：addi.w、add.w（后续追加 pcaddu12i）
  *
  * 说明：
  * 1) Makefile 用 wildcard 收集 temu/src/cpu 下的 .c，新增本文件不需要改 Makefile。
@@ -45,4 +45,26 @@ make_helper(addi_w) {
 	reg_write(op_dest->reg, op_src1->val + op_src2->val);
 	sprintf(assembly, "addi.w\t%s,\t%s,\t%d",
 			REG_NAME(op_dest->reg), REG_NAME(op_src1->reg), op_src2->simm);
+}
+
+/* 3R 型译码：opcode[31:15] rk[14:10] rj[9:5] rd[4:0] */
+static void decode_3r(uint32_t instr) {
+	op_src1->type = OP_TYPE_REG;
+	op_src1->reg  = (instr >> 5) & 0x0000001F;
+	op_src1->val  = reg_w(op_src1->reg);
+
+	op_src2->type = OP_TYPE_REG;
+	op_src2->reg  = (instr >> 10) & 0x0000001F;
+	op_src2->val  = reg_w(op_src2->reg);
+
+	op_dest->type = OP_TYPE_REG;
+	op_dest->reg  = instr & 0x0000001F;
+}
+
+/* add.w rd, rj, rk           rd = rj + rk（32 位自然溢出，不做饱和） */
+make_helper(add_w) {
+	decode_3r(instr);
+	reg_write(op_dest->reg, op_src1->val + op_src2->val);
+	sprintf(assembly, "add.w\t%s,\t%s,\t%s",
+			REG_NAME(op_dest->reg), REG_NAME(op_src1->reg), REG_NAME(op_src2->reg));
 }

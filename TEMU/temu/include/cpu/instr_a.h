@@ -5,5 +5,6 @@
 #define __INSTR_A_H__
 
 make_helper(addi_w);
+make_helper(add_w);
 
 #endif
