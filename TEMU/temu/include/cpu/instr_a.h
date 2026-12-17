@@ -6,5 +6,6 @@
 
 make_helper(addi_w);
 make_helper(add_w);
+make_helper(pcaddu12i);
 
 #endif

@@ -1,6 +1,6 @@
-/* 实验三 A 组指令实现（addi.w、add.w）
+/* 实验三 A 组指令实现（addi.w、add.w、pcaddu12i）
  * 文件位置：TEMU/temu/src/cpu/instr_a.c
- * 负责指令：addi.w、add.w（后续追加 pcaddu12i）
+ * 负责指令：addi.w、add.w、pcaddu12i
  *
  * 说明：
  * 1) Makefile 用 wildcard 收集 temu/src/cpu 下的 .c，新增本文件不需要改 Makefile。
@@ -67,4 +67,27 @@ make_helper(add_w) {
 	reg_write(op_dest->reg, op_src1->val + op_src2->val);
 	sprintf(assembly, "add.w\t%s,\t%s,\t%s",
 			REG_NAME(op_dest->reg), REG_NAME(op_src1->reg), REG_NAME(op_src2->reg));
+}
+
+/* 1RI20 型译码：opcode[31:25] si20[24:5] rd[4:0]，si20 有符号 */
+static void decode_i20(uint32_t instr) {
+	uint32_t si20 = (instr >> 5) & 0x000FFFFF;
+
+	op_src2->type = OP_TYPE_IMM;
+	op_src2->imm  = si20;
+	op_src2->simm = ((int32_t)(si20 << 12)) >> 12;	/* 20 位符号扩展 */
+	op_src2->val  = si20 << 12;						/* si20 左移 12 位 */
+
+	op_dest->type = OP_TYPE_REG;
+	op_dest->reg  = instr & 0x0000001F;
+}
+
+/* pcaddu12i rd, si20       rd = PC + (si20 << 12)
+ * PC 用 CPU 的虚拟地址 cpu.pc：cpu_exec 是执行后统一 pc += 4，
+ * 所以此刻 cpu.pc 正好是当前这条指令的地址。 */
+make_helper(pcaddu12i) {
+	decode_i20(instr);
+	reg_write(op_dest->reg, cpu.pc + op_src2->val);
+	sprintf(assembly, "pcaddu12i\t%s,\t0x%05x",
+			REG_NAME(op_dest->reg), (instr >> 5) & 0x000FFFFF);
 }
