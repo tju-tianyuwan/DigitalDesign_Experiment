@@ -1,0 +1,12 @@
+# 编译产物
+build/
+*.o
+
+# 运行产物（loongarch_sc 生成的镜像与监视器日志）
+inst.bin
+data.bin
+log.txt
+
+# 单测产物
+expr_test
+expr_test.log

@@ -66,7 +66,7 @@ make_group(_group1_3R,
 	inv, inv, inv, inv,  /* 0x14  */
 	inv, inv, inv, inv,  /* 0x18  */
 	inv, inv, inv, inv,  /* 0x1c  */
-	inv, inv, inv, inv,  /* 0x20  */
+	add_w, inv, inv, inv,  /* 0x20  */
         inv, inv, inv, inv,  /* 0x24  */
         inv, inv, or, inv,   /* 0x28  */
         inv, inv, inv, inv,  /* 0x2c  */
@@ -96,7 +96,7 @@ make_group(_group1_3R,
 
 op_fun opcode_table [64] = {
 /* 0x00 */	_2byte_esc, inv, inv, inv,
-/* 0x04 */	inv, lu12i_w, inv, inv,
+/* 0x04 */	inv, lu12i_w, inv, pcaddu12i,
 /* 0x08 */	inv, inv, inv, inv,
 /* 0x0c */	inv, inv, inv, inv,
 /* 0x10 */	inv, inv, inv, inv,
@@ -116,7 +116,7 @@ op_fun opcode_table [64] = {
 op_fun _2byte_opcode_table [16] = {
 /* 0x00 */	_group1_3R, inv, inv, inv, 
 /* 0x04 */	inv, inv, inv, inv, 
-/* 0x08 */	inv, inv, inv, inv, 
+/* 0x08 */	inv, inv, addi_w, inv, 
 /* 0x0c */	inv, inv, ori, inv
 };
 
