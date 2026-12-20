@@ -1,11 +1,18 @@
 # 编译产物
 build/
 *.o
+__pycache__/
+
+# 测试程序构建中断时可能留在原目录的中间文件
+/loongarch_sc/convert
+/loongarch_sc/inst_rom.coe
+/loongarch_sc/data_ram.coe
 
 # 运行产物（loongarch_sc 生成的镜像与监视器日志）
 inst.bin
 data.bin
 log.txt
+golden_trace.txt
 
 # 单测产物
 expr_test
