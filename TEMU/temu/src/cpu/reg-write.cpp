@@ -1,6 +1,6 @@
-#include "reg-write.h"
-#include "golden-trace.h"
-#include "reg.h"
+#include "cpp-abi.h"
+
+#include <cassert>
 
 extern "C" void reg_write(uint32_t index, uint32_t value) {
 	if(index >= 32) {
