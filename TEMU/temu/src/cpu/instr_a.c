@@ -4,23 +4,15 @@
  *
  * 说明：
  * 1) Makefile 用 wildcard 收集 temu/src/cpu 下的 .c，新增本文件不需要改 Makefile。
- * 2) 写寄存器统一走 reg_write()（由 D 提供，负责忽略 r0 并记录 Golden Trace）。
- *    若 D 的接口还没合进来，就不要定义 HAVE_REG_WRITE，本文件会用下面的兜底实现。
+ * 2) 写寄存器统一走 D 提供的 reg_write()，由它忽略 r0 并记录 Golden Trace。
  * 3) lu12i.w 框架 i20-type.c 已实现，不要在本文件重复定义，否则链接报 multiple definition。
  */
 #include "helper.h"
+#include "reg-write.h"
 #include "reg.h"
 
 extern uint32_t instr;
 extern char assembly[80];
-
-#ifndef HAVE_REG_WRITE
-static inline void reg_write(uint32_t index, uint32_t value) {
-	if (index != 0) {
-		reg_w(index) = value;
-	}
-}
-#endif
 
 /* 2RI12 型译码：opcode[31:22] si12[21:10] rj[9:5] rd[4:0]，si12 有符号 */
 static void decode_si12(uint32_t instr) {
@@ -91,3 +83,8 @@ make_helper(pcaddu12i) {
 	sprintf(assembly, "pcaddu12i\t%s,\t0x%05x",
 			REG_NAME(op_dest->reg), (instr >> 5) & 0x000FFFFF);
 }
+
+/* C-linkage bridges used by the C++ instruction dispatcher. */
+void instr_addi_w(uint32_t pc) { addi_w(pc); }
+void instr_add_w(uint32_t pc) { add_w(pc); }
+void instr_pcaddu12i(uint32_t pc) { pcaddu12i(pc); }

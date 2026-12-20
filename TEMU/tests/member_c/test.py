@@ -60,7 +60,7 @@ if __name__ == "__main__":
         tmp = Path(directory)
         exe = tmp / "test_c"
         includes = ["-Itemu/include/" + d for d in ("", "cpu", "monitor", "memory")]
-        run("gcc", "-Wall", "-Werror", *includes, HERE / "harness.c",
+        run("gcc", "-std=gnu11", "-Wall", "-Werror", *includes, HERE / "harness.c",
             "temu/src/cpu/instr_c.c", "temu/src/cpu/reg.c",
             "temu/src/monitor/ui.c", "temu/src/monitor/cpu-exec.c",
             "-lreadline", "-o", exe)

@@ -6,22 +6,14 @@
  * 1) or（3r-type.c）、ori（i12-type.c）框架已实现，这里不重复定义，避免链接报
  *    multiple definition。
  * 2) Makefile 用 wildcard 收集 temu/src/cpu 下的 .c，新增本文件不需要改 Makefile。
- * 3) 写寄存器统一走 reg_write()（由 D 提供，负责忽略 r0 并记录 Golden Trace）。
- *    若 D 的接口还没合进来，就不要定义 HAVE_REG_WRITE，本文件会用下面的兜底实现。
+ * 3) 写寄存器统一走 D 提供的 reg_write()，由它忽略 r0 并记录 Golden Trace。
  */
 #include "helper.h"
+#include "reg-write.h"
 #include "reg.h"
 
 extern uint32_t instr;
 extern char assembly[80];
-
-#ifndef HAVE_REG_WRITE
-static inline void reg_write(uint32_t index, uint32_t value) {
-	if (index != 0) {
-		reg_w(index) = value;
-	}
-}
-#endif
 
 /* I12 型（无符号立即数）：opcode[31:22] ui12[21:10] rj[9:5] rd[4:0] */
 static void decode_ui12_b(uint32_t insn) {
