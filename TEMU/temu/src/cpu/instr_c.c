@@ -52,3 +52,10 @@ make_helper(bgeu) {
 	uint32_t rj = (instr >> 5) & 31, rd = instr & 31;
 	branch("bgeu", rj, rd, reg_w(rj) >= reg_w(rd));
 }
+
+/* C-linkage bridges used by the C++ instruction dispatcher. */
+void instr_slti(uint32_t pc) { slti(pc); }
+void instr_sll_w(uint32_t pc) { sll_w(pc); }
+void instr_beq(uint32_t pc) { beq(pc); }
+void instr_bne(uint32_t pc) { bne(pc); }
+void instr_bgeu(uint32_t pc) { bgeu(pc); }

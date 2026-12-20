@@ -53,6 +53,22 @@ extern "C" void exec(uint32_t pc) {
 		execute_lu12i_w();
 		return;
 	}
+	if(primary == 0x07u) {
+		instr_pcaddu12i(pc);
+		return;
+	}
+	if(primary == 0x16u) {
+		instr_beq(pc);
+		return;
+	}
+	if(primary == 0x17u) {
+		instr_bne(pc);
+		return;
+	}
+	if(primary == 0x1bu) {
+		instr_bgeu(pc);
+		return;
+	}
 
 	if(primary == 0x20u && instr == 0x80000000u) {
 		temu_trap(pc);
@@ -61,6 +77,10 @@ extern "C" void exec(uint32_t pc) {
 
 	uint32_t op10 = instr >> 22;
 	switch(op10) {
+		case 0x008: instr_slti(pc); return;
+		case 0x00a: instr_addi_w(pc); return;
+		case 0x00d: instr_andi(pc); return;
+		case 0x00e: execute_ori(); return;
 		case 0x0a0: ld_b(pc); return;
 		case 0x0a2: ld_w(pc); return;
 		case 0x0a4: st_b(pc); return;
@@ -69,14 +89,13 @@ extern "C" void exec(uint32_t pc) {
 	}
 
 	if(primary == 0x00u) {
-		uint32_t secondary = (instr >> 22) & 0xfu;
-		if(secondary == 0xcu) {
-			execute_ori();
-			return;
-		}
-		if(secondary == 0u && ((instr >> 15) & 0x7fu) == 0x2au) {
-			execute_or();
-			return;
+		uint32_t opcode17 = (instr >> 15) & 0x1ffffu;
+		switch(opcode17) {
+			case 0x00020: instr_add_w(pc); return;
+			case 0x0002a: execute_or(); return;
+			case 0x0002e: instr_sll_w(pc); return;
+			case 0x0002b: instr_xor(pc); return;
+			default: break;
 		}
 	}
 
