@@ -1,5 +1,7 @@
 # 实验四 · C 的 SoC 集成与验证
 
+组内合并前请先看 [第 15 组联调清单](INTEGRATION.md)，其中列出了 A、B、D 的接入事项和首轮波形检查点。
+
 ## 连接与时序
 
 板级路径为 `top → Loongarch32_Lite_FullSyS → soc_system → CPU / soc_bus`。Mcpu 仿真顶层复用 soc_system，保留 clkdiv 和 D 使用的 cpu_clk、cpu_rst_n、debug_wb_* 层次名，RX 固定空闲。两份 FullSyS 同名，每次只编译一份。板级串口交互使用 SOC 版本。
