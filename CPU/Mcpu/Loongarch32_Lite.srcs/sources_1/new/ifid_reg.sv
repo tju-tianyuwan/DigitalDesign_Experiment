@@ -1,35 +1,54 @@
 `include "defines.v"
 
+/*------------------------------------------------------------------
+ * IF/ID çº§é—´å¯„å­˜å™¨
+ *   - flushï¼šå†™å…¥æ°”æ³¡ï¼ˆid_valid = 0ï¼ŒæŒ‡ä»¤æ¸… 0ï¼‰
+ *   - stallï¼šä¿æŒä¸Šä¸€æ‹å†…å®¹ï¼ˆPC ä¸å‰è¿›æ—¶ä½¿ç”¨ï¼‰
+ * æºå¸¦ï¼šid_pcã€id_instã€id_valid
+ *------------------------------------------------------------------*/
 module ifid_reg (
-	input  wire 						cpu_clk_50M,
-	input  wire 						cpu_rst_n,
+    input  wire                   cpu_clk_50M,
+    input  wire                   cpu_rst_n,
 
-	// À´×ÔÈ¡Ö¸½×¶ÎµÄĞÅÏ¢  
-	input  wire [`INST_ADDR_BUS]       if_pc,
-	input  wire [`INST_ADDR_BUS]       if_debug_wb_pc, // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-	
-	// À´×ÔÖ¸Áî´æ´¢Æ÷µÄĞÅÏ¢
-	input  wire [`INST_BUS     ]       inst,  
+    input  wire                   if_valid,   // ä¸Šæ¸¸å–æŒ‡æœ‰æ•ˆ
+    input  wire                   flush,      // 1ï¼šæ¸…ç©ºä¸ºæ°”æ³¡
+    input  wire                   stall,      // 1ï¼šä¿æŒ
 
-	// ËÍÖÁÒëÂë½×¶ÎµÄĞÅÏ¢  
-	output reg  [`INST_ADDR_BUS]        id_pc,
-	output reg  [`INST_BUS     ]        id_inst,
-    output reg  [`INST_ADDR_BUS] 	    id_debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-	);
+    input  wire [`INST_ADDR_BUS]  if_pc,
+    input  wire [`INST_ADDR_BUS]  if_debug_wb_pc,
+    input  wire [`INST_BUS     ]  inst,
 
-	always @(posedge cpu_clk_50M) begin
-	    // ¸´Î»µÄÊ±ºò½«ËÍÖÁÒëÂë½×¶ÎµÄĞÅÏ¢Çå0
-		if (cpu_rst_n == `RST_ENABLE) begin
-			id_pc 	<= `PC_INIT;
-			id_debug_wb_pc <= `PC_INIT;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
-			id_inst <= `ZERO_WORD;
-		end
-		// ½«À´×ÔÈ¡Ö¸½×¶ÎµÄĞÅÏ¢¼Ä´æ²¢ËÍÖÁÒëÂë½×¶Î
-		else begin
-    	    id_pc	<= if_pc;
-            id_debug_wb_pc <= if_debug_wb_pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
-            id_inst <= inst;
-		end
-	end
+    output reg                    id_valid,
+    output reg  [`INST_ADDR_BUS]  id_pc,
+    output reg  [`INST_BUS     ]  id_inst,
+    output reg  [`INST_ADDR_BUS]  id_debug_wb_pc
+    );
+
+    always_ff @(posedge cpu_clk_50M) begin
+        if (cpu_rst_n == `RST_ENABLE) begin
+            id_valid         <= `FALSE_V;
+            id_pc            <= `PC_INIT;
+            id_inst          <= `ZERO_WORD;
+            id_debug_wb_pc   <= `PC_INIT;
+        end
+        else if (flush) begin                 // åˆ†æ”¯å†²åˆ·ï¼Œæ’å…¥æ°”æ³¡
+            id_valid         <= `FALSE_V;
+            id_pc            <= `PC_INIT;
+            id_inst          <= `ZERO_WORD;
+            id_debug_wb_pc   <= `PC_INIT;
+        end
+        else if (stall) begin                 // æš‚åœï¼ŒåŸæ ·ä¿æŒ
+            id_valid         <= id_valid;
+            id_pc            <= id_pc;
+            id_inst          <= id_inst;
+            id_debug_wb_pc   <= id_debug_wb_pc;
+        end
+        else begin
+            id_valid         <= if_valid;
+            id_pc            <= if_pc;
+            id_inst          <= inst;
+            id_debug_wb_pc   <= if_debug_wb_pc;
+        end
+    end
 
 endmodule

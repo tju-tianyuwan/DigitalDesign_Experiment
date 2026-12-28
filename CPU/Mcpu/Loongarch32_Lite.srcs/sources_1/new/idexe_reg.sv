@@ -1,48 +1,116 @@
 `include "defines.v"
 
+/*------------------------------------------------------------------
+ * ID/EXE çº§é—´å¯„å­˜å™¨
+ *   æºå¸¦ï¼špcã€æ“ä½œæ•°ã€å¯„å­˜å™¨å·ã€ALU æ§åˆ¶ã€è®¿å­˜æ§åˆ¶ã€åˆ†æ”¯ä¿¡æ¯ã€valid
+ *   flushï¼šå†™å…¥æ°”æ³¡ï¼ˆvalid=0ï¼Œå†™ä½¿èƒ½ä¸è®¿å­˜æ§åˆ¶å…¨éƒ¨æ¸… 0ï¼‰
+ *------------------------------------------------------------------*/
 module idexe_reg (
-    input  wire 				  cpu_clk_50M,
-    input  wire 				  cpu_rst_n,
+    input  wire                   cpu_clk_50M,
+    input  wire                   cpu_rst_n,
+    input  wire                   flush,
 
-    // À´×ÔÒëÂë½×¶ÎµÄĞÅÏ¢
+    // æ¥è‡ª ID çº§
+    input  wire                   id_valid,
+    input  wire [`INST_ADDR_BUS]  id_pc,
     input  wire [`ALUTYPE_BUS  ]  id_alutype,
     input  wire [`ALUOP_BUS    ]  id_aluop,
     input  wire [`REG_BUS      ]  id_src1,
     input  wire [`REG_BUS      ]  id_src2,
+    input  wire [`REG_ADDR_BUS ]  id_rs1,
+    input  wire [`REG_ADDR_BUS ]  id_rs2,
     input  wire [`REG_ADDR_BUS ]  id_wa,
     input  wire                   id_wreg,
-    input  wire [`INST_ADDR_BUS]  id_debug_wb_pc, // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    
-    // ËÍÖÁÖ´ĞĞ½×¶ÎµÄĞÅÏ¢
+    input  wire                   id_mem_read,
+    input  wire                   id_mem_write,
+    input  wire [`MEMW_BUS     ]  id_mem_width,
+    input  wire                   id_wb_sel,
+    input  wire                   id_branch,
+    input  wire                   id_beq,
+    input  wire [`INST_ADDR_BUS]  id_branch_target,
+    input  wire [`INST_ADDR_BUS]  id_debug_wb_pc,
+
+    // é€è‡³ EXE çº§
+    output reg                    exe_valid,
+    output reg  [`INST_ADDR_BUS]  exe_pc,
     output reg  [`ALUTYPE_BUS  ]  exe_alutype,
     output reg  [`ALUOP_BUS    ]  exe_aluop,
     output reg  [`REG_BUS      ]  exe_src1,
     output reg  [`REG_BUS      ]  exe_src2,
+    output reg  [`REG_ADDR_BUS ]  exe_rs1,
+    output reg  [`REG_ADDR_BUS ]  exe_rs2,
     output reg  [`REG_ADDR_BUS ]  exe_wa,
     output reg                    exe_wreg,
-    output reg  [`INST_ADDR_BUS]  exe_debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+    output reg                    exe_mem_read,
+    output reg                    exe_mem_write,
+    output reg  [`MEMW_BUS     ]  exe_mem_width,
+    output reg                    exe_wb_sel,
+    output reg                    exe_branch,
+    output reg                    exe_beq,
+    output reg  [`INST_ADDR_BUS]  exe_branch_target,
+    output reg  [`INST_ADDR_BUS]  exe_debug_wb_pc
     );
 
-    always @(posedge cpu_clk_50M) begin
-        // ¸´Î»µÄÊ±ºò½«ËÍÖÁÖ´ĞĞ½×¶ÎµÄĞÅÏ¢Çå0
+    always_ff @(posedge cpu_clk_50M) begin
         if (cpu_rst_n == `RST_ENABLE) begin
-            exe_alutype 	   <= `NOP;
-            exe_aluop 		   <= `LoongArch32_SLL;
-            exe_src1 		   <= `ZERO_WORD;
-            exe_src2 		   <= `ZERO_WORD;
-            exe_wa 			   <= `REG_NOP;
-            exe_wreg    	   <= `WRITE_DISABLE;
-            exe_debug_wb_pc    <= `PC_INIT;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
+            exe_valid         <= `FALSE_V;
+            exe_pc            <= `PC_INIT;
+            exe_alutype       <= `NOP;
+            exe_aluop         <= `LoongArch32_ADD_W;
+            exe_src1          <= `ZERO_WORD;
+            exe_src2          <= `ZERO_WORD;
+            exe_rs1           <= `REG_NOP;
+            exe_rs2           <= `REG_NOP;
+            exe_wa            <= `REG_NOP;
+            exe_wreg          <= `WRITE_DISABLE;
+            exe_mem_read      <= `READ_DISABLE;
+            exe_mem_write     <= `WRITE_DISABLE;
+            exe_mem_width     <= `MW_NONE;
+            exe_wb_sel        <= `FALSE_V;
+            exe_branch        <= `FALSE_V;
+            exe_beq           <= `FALSE_V;
+            exe_branch_target <= `PC_INIT;
+            exe_debug_wb_pc   <= `PC_INIT;
         end
-        // ½«À´×ÔÒëÂë½×¶ÎµÄĞÅÏ¢¼Ä´æ²¢ËÍÖÁÖ´ĞĞ½×¶Î
+        else if (flush) begin               // æ°”æ³¡ï¼šåªç•™ PCï¼Œæ§åˆ¶å…¨æ¸…
+            exe_valid         <= `FALSE_V;
+            exe_pc            <= id_pc;
+            exe_alutype       <= `NOP;
+            exe_aluop         <= `LoongArch32_ADD_W;
+            exe_src1          <= `ZERO_WORD;
+            exe_src2          <= `ZERO_WORD;
+            exe_rs1           <= `REG_NOP;
+            exe_rs2           <= `REG_NOP;
+            exe_wa            <= `REG_NOP;
+            exe_wreg          <= `WRITE_DISABLE;
+            exe_mem_read      <= `READ_DISABLE;
+            exe_mem_write     <= `WRITE_DISABLE;
+            exe_mem_width     <= `MW_NONE;
+            exe_wb_sel        <= `FALSE_V;
+            exe_branch        <= `FALSE_V;
+            exe_beq           <= `FALSE_V;
+            exe_branch_target <= `PC_INIT;
+            exe_debug_wb_pc   <= id_debug_wb_pc;
+        end
         else begin
-            exe_alutype 	   <= id_alutype;
-            exe_aluop 		   <= id_aluop;
-            exe_src1 		   <= id_src1;
-            exe_src2 		   <= id_src2;
-            exe_wa 			   <= id_wa;
-            exe_wreg		   <= id_wreg;
-            exe_debug_wb_pc    <= id_debug_wb_pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
+            exe_valid         <= id_valid;
+            exe_pc            <= id_pc;
+            exe_alutype       <= id_alutype;
+            exe_aluop         <= id_aluop;
+            exe_src1          <= id_src1;
+            exe_src2          <= id_src2;
+            exe_rs1           <= id_rs1;
+            exe_rs2           <= id_rs2;
+            exe_wa            <= id_wa;
+            exe_wreg          <= id_wreg;
+            exe_mem_read      <= id_mem_read;
+            exe_mem_write     <= id_mem_write;
+            exe_mem_width     <= id_mem_width;
+            exe_wb_sel        <= id_wb_sel;
+            exe_branch        <= id_branch;
+            exe_beq           <= id_beq;
+            exe_branch_target <= id_branch_target;
+            exe_debug_wb_pc   <= id_debug_wb_pc;
         end
     end
 
